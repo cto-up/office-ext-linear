@@ -1,0 +1,152 @@
+{
+  "$schema": "./node_modules/office-ext/schema/extension.json",
+  "id": "com.ctoup.linear",
+  "prefix": "ctoup_linear",
+  "version": "1.0.0",
+  "name": {
+    "en": "Linear links",
+    "fr": "Liens Linear"
+  },
+  "description": {
+    "en": "Links to Linear issues show their title, state and person.",
+    "fr": "Les liens vers les tickets Linear montrent leur titre, leur état et leur personne."
+  },
+  "author": "CTO UP",
+  "icon": "link",
+  "gets": [
+    {
+      "en": "A Linear link in a card, a page or a message says what it leads to",
+      "fr": "Un lien Linear dans une carte, une page ou un message dit où il mène"
+    },
+    {
+      "en": "The search finds issues, those assigned to you too",
+      "fr": "La recherche trouve les tickets, et ceux qui vous sont attribués"
+    },
+    {
+      "en": "Each person sees only what they may see there",
+      "fr": "Chaque personne ne voit que ce qu'elle a le droit d'y voir"
+    }
+  ],
+  "category": "connect",
+  "keepsAboutPeople": {
+    "en": "Nothing. Office asks Linear, and the maker of this extension receives nothing.",
+    "fr": "Rien. Office interroge Linear, et la personne qui a fait cette extension ne reçoit rien."
+  },
+  "pictures": [
+    {
+      "file": "pictures/linear-links.png",
+      "alt": {
+        "en": "A Linear link in a chat, with its title and its state",
+        "fr": "Un lien Linear dans une discussion, avec son titre et son état"
+      }
+    }
+  ],
+  "source": "https://github.com/cto-up/office-ext-linear",
+  "provides": {
+    "links": [
+      {
+        "takesOver": "linear_oauth",
+        "tool": "Linear",
+        "kinds": [
+          {
+            "takesOver": "linear.issue",
+            "name": {
+              "en": "Issues",
+              "fr": "Tickets"
+            },
+            "links": [
+              "https://linear.app/{team}/issue/{id}",
+              "https://linear.app/{team}/issue/{id}/{slug}"
+            ],
+            "read": {
+              "path": "/graphql",
+              "body": {
+                "query": "query Issue($id: String!) { issue(id: $id) { identifier title url updatedAt priorityLabel state { name } assignee { name } team { name } } }",
+                "variables": {
+                  "id": "{id}"
+                }
+              },
+              "reads": true,
+              "map": {
+                "id": "$.data.issue.identifier",
+                "title": "$.data.issue.title",
+                "state": "$.data.issue.state.name",
+                "person": "$.data.issue.assignee.name",
+                "updated": "$.data.issue.updatedAt",
+                "url": "$.data.issue.url"
+              }
+            },
+            "fields": [
+              {
+                "label": {
+                  "en": "Priority",
+                  "fr": "Priorité"
+                },
+                "path": "$.data.issue.priorityLabel",
+                "type": "text"
+              },
+              {
+                "label": {
+                  "en": "Team",
+                  "fr": "Équipe"
+                },
+                "path": "$.data.issue.team.name",
+                "type": "text"
+              }
+            ],
+            "search": {
+              "path": "/graphql",
+              "body": {
+                "query": "query Issues($filter: IssueFilter) { issues(filter: $filter, first: 20, orderBy: updatedAt) { nodes { identifier title url updatedAt priorityLabel state { name } assignee { name } team { name } } } }",
+                "variables": {
+                  "filter": {
+                    "title": {
+                      "containsIgnoreCase": "{q}"
+                    }
+                  }
+                }
+              },
+              "reads": true,
+              "items": "$.data.issues.nodes",
+              "map": {
+                "id": "$.identifier",
+                "title": "$.title",
+                "state": "$.state.name",
+                "person": "$.assignee.name",
+                "updated": "$.updatedAt",
+                "url": "$.url"
+              }
+            },
+            "presets": [
+              {
+                "label": {
+                  "en": "Assigned to me",
+                  "fr": "Qui me sont attribués"
+                },
+                "body": {
+                  "variables": {
+                    "filter": {
+                      "assignee": {
+                        "isMe": {
+                          "eq": true
+                        }
+                      },
+                      "state": {
+                        "type": {
+                          "nin": [
+                            "completed",
+                            "canceled"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

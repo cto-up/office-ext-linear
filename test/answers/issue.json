@@ -1,0 +1,20 @@
+{
+  "data": {
+    "issue": {
+      "identifier": "WEB-318",
+      "title": "Try again when a card payment is slow",
+      "url": "https://linear.app/acme/issue/WEB-318/try-again",
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "priorityLabel": "High",
+      "state": {
+        "name": "In Progress"
+      },
+      "assignee": {
+        "name": "Mira Chen"
+      },
+      "team": {
+        "name": "Web shop"
+      }
+    }
+  }
+}

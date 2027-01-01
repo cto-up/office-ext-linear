@@ -2,7 +2,7 @@
   "$schema": "./node_modules/office-ext/schema/extension.json",
   "id": "com.ctoup.linear",
   "prefix": "ctoup_linear",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "en": "Linear links",
     "fr": "Liens Linear"
@@ -54,6 +54,7 @@
               "en": "Issues",
               "fr": "Tickets"
             },
+            "is": "ticket",
             "links": [
               "https://linear.app/{team}/issue/{id}",
               "https://linear.app/{team}/issue/{id}/{slug}"
@@ -133,14 +134,33 @@
                       },
                       "state": {
                         "type": {
-                          "nin": [
-                            "completed",
-                            "canceled"
-                          ]
+                          "nin": ["completed", "canceled"]
                         }
                       }
                     }
                   }
+                }
+              }
+            ],
+            "related": [
+              {
+                "kind": "linear.issue",
+                "path": "/graphql",
+                "body": {
+                  "query": "query Children($id: String!) { issue(id: $id) { children(first: 5) { nodes { identifier title url updatedAt state { name } assignee { name } } } } }",
+                  "variables": {
+                    "id": "{id}"
+                  }
+                },
+                "reads": true,
+                "items": "$.data.issue.children.nodes",
+                "map": {
+                  "id": "$.identifier",
+                  "title": "$.title",
+                  "state": "$.state.name",
+                  "person": "$.assignee.name",
+                  "updated": "$.updatedAt",
+                  "url": "$.url"
                 }
               }
             ]

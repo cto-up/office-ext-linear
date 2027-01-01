@@ -68,3 +68,36 @@ test("it uses the sign-in people already gave, asks nothing more and only reads"
       assert.equal(call.body !== undefined, call.reads === true);
   }
 });
+
+test("an issue is a ticket, and lists its sub-issues", () => {
+  const issue = kind("linear.issue");
+  assert.equal(issue.is, "ticket");
+  const [list] = issue.related;
+  assert.equal(list.kind, "linear.issue");
+  assert.ok(list.reads);
+  const answer = {
+    data: {
+      issue: {
+        children: {
+          nodes: [
+            {
+              identifier: "WEB-319",
+              title: "Tell the customer",
+              url: "https://linear.app/acme/issue/WEB-319",
+              updatedAt: "2026-12-01T10:00:00Z",
+              state: { name: "Todo" },
+              assignee: { name: "Ana" },
+            },
+          ],
+        },
+      },
+    },
+  };
+  const [one] = list.items
+    .split(".")
+    .slice(1)
+    .reduce((v, step) => v[step], answer);
+  for (const path of Object.values(list.map)) assert.ok(at(one, path), path);
+  for (const path of Object.values(list.map))
+    assert.ok(list.body.query.includes(path.split(".")[1]), path);
+});
